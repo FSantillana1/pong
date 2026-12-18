@@ -15,6 +15,7 @@ final class GameScene: SKScene {
     
     private let paddleSize = CGSize(width: 110, height: 6)
     private let playerPaddle = SKShapeNode()
+    private let opponentPaddle = SKShapeNode()
     
     private let humanScoreLabel = SKLabelNode(fontNamed: "HelveticaNeue-Bold")
     private let opponentScoreLabel = SKLabelNode(fontNamed: "HelveticaNeue-Bold")
@@ -36,11 +37,11 @@ final class GameScene: SKScene {
         physicsWorld.gravity = .zero
         view.showsPhysics = true
         setUpWalls()
-        setupScoreLables()
-        setUpPlayerPaddle(in: view)
+        setUpScoreLabels()
+        setUpMessageLabel()
+        setUpPaddles(in: view)
         setUpBall()
         serve()
-        setUpMessageLabel()
     }
 
     override func update(_ currentTime: TimeInterval) {
@@ -155,27 +156,33 @@ final class GameScene: SKScene {
         addChild(ball)
     }
     
-    private func setUpPlayerPaddle(in view: SKView) {
+    private func setUpPaddles(in view: SKView) {
+        let bottomMargin = view.safeAreaInsets.bottom + 60
+        let topMargin = view.safeAreaInsets.top + 60
+        
+        configurePaddle(playerPaddle, at: CGPoint(x: frame.midX, y: bottomMargin))
+        configurePaddle(opponentPaddle, at: CGPoint(x: frame.midX, y: size.height - topMargin))
+    }
+    
+    private func configurePaddle(_ paddle: SKShapeNode, at position: CGPoint) {
         let rect = CGRect(x: -paddleSize.width / 2, y: -paddleSize.height / 2, width: paddleSize.width, height: paddleSize.height)
         
-        playerPaddle.path = CGPath(roundedRect: rect,
+        paddle.path = CGPath(roundedRect: rect,
                                    cornerWidth: paddleSize.height / 2,
                                    cornerHeight: paddleSize.height / 2,
                                    transform: nil)
         
-        playerPaddle.fillColor = .white
-        playerPaddle.strokeColor = .clear
-        
-        let bottomMargin = view.safeAreaInsets.bottom + 60
-        playerPaddle.position = CGPoint(x: frame.midX, y: bottomMargin)
+        paddle.fillColor = .white   
+        paddle.strokeColor = .clear
+        paddle.position = position
         
         let body = SKPhysicsBody(rectangleOf: paddleSize)
         body.isDynamic = false
         body.friction = 0
         body.restitution = 1
-        playerPaddle.physicsBody = body
+        paddle.physicsBody = body
         
-        addChild(playerPaddle)
+        addChild(paddle)
     }
     
     private func launchBall() {
@@ -200,7 +207,7 @@ final class GameScene: SKScene {
         run(SKAction.sequence([wait, launch]))
     }
     
-    private func setupScoreLables() {
+    private func setUpScoreLabels() {
         for label in [humanScoreLabel, opponentScoreLabel] {
             label.fontSize = 72
             label.fontColor = SKColor(white: 1, alpha: 0.25)
